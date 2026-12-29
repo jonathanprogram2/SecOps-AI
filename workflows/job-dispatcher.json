@@ -1,0 +1,351 @@
+{
+  "id": "G6I9qxciYw0mHZ8h",
+  "name": "SecOps AI - Job Dispatcher",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c51b328a-5421-4669-ab6c-435cd000d741",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM job_registry.claim_next_job($1::text);",
+        "options": {
+          "queryReplacement": "={{ [String($execution.id)] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a0991ee1-84c0-4ee7-9513-96ed5ad8fa05",
+      "name": "Claim Next Job"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3613f560-7e87-4369-80b8-6a90dcce979a",
+              "leftValue": "={{ $json.claimed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "bb9250a7-12cd-4818-816d-2bfe99a99a03",
+      "name": "Job Claimed?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d8fea016-65d0-4793-be9a-ce54cd99b2c0",
+              "name": "dispatch_performed",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "967779e0-9389-48a0-932d-33a5567f159b",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "c3e14159-5d48-4452-bea9-7439a47bb2e5",
+      "name": "No Pending Jobs"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cb55aa3-26a9-454d-8b17-14e840e0bf86",
+              "name": "job_id",
+              "value": "={{ $json.job_id }}",
+              "type": "string"
+            },
+            {
+              "id": "5ec86163-7682-43d7-9a0c-590013670f5a",
+              "name": "request_id",
+              "value": "={{ $json.request_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d9937d00-0115-4d14-a6b4-a2808ae45019",
+              "name": "job_type",
+              "value": "={{ $json.job_type }}",
+              "type": "string"
+            },
+            {
+              "id": "dde29da5-7290-4e35-8ef6-3981fbb99a7d",
+              "name": "scope",
+              "value": "={{ $json.scope }}",
+              "type": "string"
+            },
+            {
+              "id": "16cd0427-6d73-4aed-af7d-76cad22d10b5",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        -96
+      ],
+      "id": "2babad49-be65-438b-810b-e335cf4c5ea1",
+      "name": "Prepare Dispatch Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CioVycZjEC7CT9yi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CioVycZjEC7CT9yi",
+          "cachedResultName": "15 | SecOps AI - Security Telemetry Enrichment"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        -96
+      ],
+      "id": "d724d918-635c-44d7-8700-f7ec15968dee",
+      "name": "Execute Security Telemetry",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(item => item.json);\n\nconst hasError = rows.some(\n  row => Boolean(row.error)\n);\n\nconst safe = rows.every(row => {\n  if (row.action_authorized !== false) {\n    return false;\n  }\n\n  const duplicate =\n    row.outcome === \"duplicate\" &&\n    row.new_alert === false &&\n    row.telemetry_persisted === true;\n\n  const analystReview =\n    row.routing_status === \"manual_review\" &&\n    row.requires_review === true;\n\n  return duplicate || analystReview;\n});\n\nlet finalStatus = \"manual_review\";\nlet resultCode = \"unexpected_result\";\n\nif (hasError) {\n  finalStatus = \"failed\";\n  resultCode = \"subworkflow_error\";\n} else if (rows.length === 2 && safe) {\n  finalStatus = \"succeeded\";\n  resultCode = \"telemetry_processed\";\n}\n\nreturn [{\n  json: {\n    final_status: finalStatus,\n    result_code: resultCode,\n    result_item_count: Math.min(rows.length, 100),\n    action_authorized: false\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -96
+      ],
+      "id": "d7352722-66fe-4e44-9cdb-159d0fbf4403",
+      "name": "Evaluate Job Result"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM job_registry.finish_job(\n    $1::uuid,\n    $2::uuid,\n    $3::text,\n    $4::text,\n    $5::text,\n    $6::integer\n);",
+        "options": {
+          "queryReplacement": "={{ [   $('Claim Next Job').first().json.job_id,   $('Claim Next Job').first().json.claim_token,   $('Claim Next Job').first().json.execution_id,   $json.final_status,   $json.result_code,   $json.result_item_count ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1408,
+        -96
+      ],
+      "id": "062b056a-29a6-46f1-ba9f-a0a09c794e37",
+      "name": "Record Job Completion"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        224
+      ],
+      "id": "c9d735e6-0ea2-4068-a295-fa07e1985c4b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM job_registry.mark_dispatch(\n    $1::uuid,\n    $2::uuid,\n    $3::text\n);",
+        "options": {
+          "queryReplacement": "={{ [   $json.job_id,   $json.claim_token,   $json.execution_id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "0243bc1a-b118-415a-8e87-ed959518cf4c",
+      "name": "Record Dispatch Start"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Claim Next Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim Next Job": {
+      "main": [
+        [
+          {
+            "node": "Job Claimed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job Claimed?": {
+      "main": [
+        [
+          {
+            "node": "Record Dispatch Start",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Pending Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dispatch Request": {
+      "main": [
+        [
+          {
+            "node": "Execute Security Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Security Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Job Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Job Result": {
+      "main": [
+        [
+          {
+            "node": "Record Job Completion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Claim Next Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Job Completion": {
+      "main": [
+        []
+      ]
+    },
+    "Record Dispatch Start": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dispatch Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

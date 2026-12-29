@@ -1,0 +1,42 @@
+{
+  "total": 8,
+  "passed": 8,
+  "results": [
+    {
+      "Scenario": "Missing execution credential rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Proposal credential cannot execute",
+      "Passed": true
+    },
+    {
+      "Scenario": "Missing approval rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Stale revision rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Incorrect proposal hash rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Approved mock response succeeded",
+      "Passed": true
+    },
+    {
+      "Scenario": "Replay returned same action",
+      "Passed": true
+    },
+    {
+      "Scenario": "Exactly one stored action",
+      "Passed": true
+    }
+  ],
+  "first_outcome": "simulated",
+  "generated_at": "2026-12-25T18:54:13.0384180Z",
+  "action_id": "1cd76984-e14d-401d-a540-94f4f560f7a9",
+  "proposal_id": "4a54063f-30e1-4b98-aadb-5debff4d3b6e"
+}

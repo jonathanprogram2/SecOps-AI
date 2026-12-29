@@ -1,0 +1,440 @@
+{
+  "id": "Rf4XeR37KtIyOkU7",
+  "name": "SecOps AI - Job Recovery & Reconciliation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ba3571bc-ddf0-4aac-bcd8-ae81deb22816",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6b6338f-a977-47f1-a8b1-9cbe5e7e9200",
+              "name": "job_id",
+              "value": "aa541724-97a8-4c07-9cac-2e98c06cdf0d",
+              "type": "string"
+            },
+            {
+              "id": "2f66e2fa-6abd-4e9e-a96e-16f7a76bf2e7",
+              "name": "execution_id",
+              "value": "107",
+              "type": "string"
+            },
+            {
+              "id": "92e910e4-c87c-4201-8a33-5eddc2eca3c3",
+              "name": "confirmed_stopped",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d3c45371-d959-4698-86bd-34826ee1a277",
+      "name": "Recovery Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "54e2ed04-eb1c-42ad-a303-a7b809fb4d4f",
+              "leftValue": "={{    $json.confirmed_stopped === true &&   !!$json.job_id &&   !!$json.execution_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "86e62731-9680-4c59-b89c-eb50ea56bfd1",
+      "name": "Validate Recovery Request"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Invalid recovery request or execution not confirmed stopped."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        672,
+        96
+      ],
+      "id": "e1f016ff-ab77-4bf3-9011-acb15a58cbfd",
+      "name": "Reject Recovery Request"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM job_registry.recover_job(\n    $1::uuid,\n    $2::text,\n    $3::boolean\n);",
+        "options": {
+          "queryReplacement": "={{ [   $json.job_id,   String($json.execution_id),   $json.confirmed_stopped ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "c69e5efa-858f-446f-b270-02bb87f327b8",
+      "name": "Reconcile Interrupted Job"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.recovery_outcome }}",
+                    "rightValue": "requeued",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "53ad8f64-7c51-49b1-a129-e5146f521fe1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Requeued"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "46678a48-67f9-46b9-b9e3-a50d84e64246",
+                    "leftValue": "={{ $json.recovery_outcome }}",
+                    "rightValue": "dispatch_outcome_unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Manual Review"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4927f5bd-521d-44ad-981e-42ff838e69c4",
+                    "leftValue": "={{ $json.recovery_outcome }}",
+                    "rightValue": "retry_limit_reached",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Retry Limit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ce51b31e-7c5d-4032-997b-3325fd71e4ad",
+                    "leftValue": "={{ $json.recovery_outcome }}",
+                    "rightValue": "no_change",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "No Change"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "e7276d26-3f01-4134-8602-6e71269c02c3",
+      "name": "Route Recovery Outcome"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa99d4dc-38f4-42e4-b83b-912746e4f3e4",
+              "name": "routing_status",
+              "value": "awaiting_dispatch",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -432
+      ],
+      "id": "c3c373cb-c1a0-41c8-969a-a9f3147d8059",
+      "name": "Job Requeued"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9890827-b4a6-43b3-8685-8d9d017b7255",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -240
+      ],
+      "id": "cdff6927-9d0d-4853-8ef7-15ebdd6e9370",
+      "name": "Hold for Reconciliation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "61d7fcc0-bcbb-4317-ad89-8ba4bf65f030",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        -32
+      ],
+      "id": "bf332f18-4ade-4f2f-8e28-3e260c0367f2",
+      "name": "Retry Limit Reached"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1c99371-9963-4665-9c8d-249213b436ee",
+              "name": "routing_status",
+              "value": "no_change",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        160
+      ],
+      "id": "4cf133a6-668e-4d4a-8dbb-04a12e0ba659",
+      "name": "Recovery Replay Blocked"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Unexpected SecOps job recovery outcome."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        336
+      ],
+      "id": "b8cea66d-6b3e-4214-aabd-008074e72d26",
+      "name": "Unexpected Recovery Outcome"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Recovery Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recovery Request": {
+      "main": [
+        [
+          {
+            "node": "Validate Recovery Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Recovery Request": {
+      "main": [
+        [
+          {
+            "node": "Reconcile Interrupted Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Recovery Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile Interrupted Job": {
+      "main": [
+        [
+          {
+            "node": "Route Recovery Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Recovery Outcome": {
+      "main": [
+        [
+          {
+            "node": "Job Requeued",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for Reconciliation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retry Limit Reached",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recovery Replay Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unexpected Recovery Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

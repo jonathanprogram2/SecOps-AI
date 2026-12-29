@@ -1,0 +1,551 @@
+{
+  "id": "11wU1As8R9dlMTy2",
+  "name": "SecOps AI - Alert Intake",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "14cad24e-3321-442a-9321-469a47563fe2",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"schema_version\": \"1.0\",\n  \"source_system\": \"synthetic-siem\",\n  \"source_event_id\": \"N8N-DEMO-007\",\n  \"observed_at\": \"2026-12-24T10:15:00Z\",\n  \"event_type\": \"phishing_report\",\n  \"asset_id\": \"ASSET-003\",\n  \"severity_hint\": \"medium\",\n  \"summary\": \"Synthetic employee report of a suspicious email.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "42c67a99-145d-49fd-95c7-7fd4a945bc11",
+      "name": "Synthetic Alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/v1/alerts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "941de1b6-d2e6-4008-87a4-45ffdb0b1f43",
+      "name": "Submit Alert"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "new_case",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3c37eb85-c1e4-4ab8-a839-3bd8aa6f21b1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New Case"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2e6c7520-77f5-4cdf-a652-6328880212f6",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "correlated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Correlated"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0a93bfc1-1bd7-4226-9310-a13860081cdd",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "duplicate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Duplicate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "26bdcae1-3ddc-43b0-a1fe-42f823177ce9",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "needs_evidence",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs Evidence"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "036ed937-cd9a-4440-9276-4cddbe223abb",
+      "name": "Route Alert Outcome"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d954f5f-58c7-480a-811d-3ae62ec16364",
+              "name": "case_id",
+              "value": "={{ $json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a81835b1-c7ed-4989-ba62-0f8991bfe62f",
+              "name": "case_revision",
+              "value": "={{ $json.revision }}",
+              "type": "number"
+            },
+            {
+              "id": "74969020-e530-4255-b8bd-7920ccdc980d",
+              "name": "correlation_id",
+              "value": "={{ $json.correlation_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b1c37b42-e0f6-4773-a3b8-850e00d773a0",
+              "name": "priority",
+              "value": "={{ $json.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -96
+      ],
+      "id": "fd92c226-056f-4198-843b-3e0c03ce2b2b",
+      "name": "Prepare Investigation Request"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Unknown alert outcome. Investigation stopped."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        944,
+        240
+      ],
+      "id": "e2f9eb8f-cb16-4c5d-8004-aaa25ff38e6e",
+      "name": "Unexpected Intake Outcome"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ynnAtx2qxWyCPTX4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ynnAtx2qxWyCPTX4",
+          "cachedResultName": "06 | SecOps AI - Incident Investigation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}",
+            "case_revision": "={{ $json.case_revision }}",
+            "correlation_id": "={{ $json.correlation_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1280,
+        -96
+      ],
+      "id": "dacb4ce3-786d-49a9-a767-ef19133b166f",
+      "name": "Execute Incident Investigation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2c4dab18-2a7e-4991-958e-2a508590378c",
+              "leftValue": "={{    $json.analysis.result.status === 'advisory'   && $json.runbook.retrieval_status === 'matched'   && $json.runbook.runbook_refs.some(     ref => ref.allowed_mock_action_types.includes('mock_ticket')   ) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1504,
+        -96
+      ],
+      "id": "1f3f70d4-45a0-41a7-8e35-b21beceab8e5",
+      "name": "Has Mock Response Candidate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62dacc39-3f5a-44a6-86d3-ed27143f7dc7",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "a393e321-1f01-4ad9-affa-8d13fd1e721b",
+              "name": "requires_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "f5a315f3-6878-4d9f-9300-cc7c5d04e2c2",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1728,
+        0
+      ],
+      "id": "959fa4b6-d4c7-4cbd-905c-8d887d3ea45b",
+      "name": "Hold for Analyst Review"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "WOPUG7tkZDH0yGxf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/WOPUG7tkZDH0yGxf",
+          "cachedResultName": "07 | SecOps AI - Response Planning"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.analysis.case_id }}",
+            "case_revision": "={{ $json.analysis.case_revision }}",
+            "analysis_id": "={{ $json.analysis.analysis_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "analysis_id",
+              "displayName": "analysis_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1728,
+        -192
+      ],
+      "id": "f80ab7cf-1225-4891-ac60-5f96dfb0cbb3",
+      "name": "Execute Response Planning"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        256
+      ],
+      "id": "e75f5e67-5e93-4c59-8016-dab161acaad7",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Alert": {
+      "main": [
+        [
+          {
+            "node": "Submit Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Alert": {
+      "main": [
+        [
+          {
+            "node": "Route Alert Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Alert Outcome": {
+      "main": [
+        [
+          {
+            "node": "Prepare Investigation Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Investigation Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "node": "Unexpected Intake Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Investigation Request": {
+      "main": [
+        [
+          {
+            "node": "Execute Incident Investigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Incident Investigation": {
+      "main": [
+        [
+          {
+            "node": "Has Mock Response Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Mock Response Candidate": {
+      "main": [
+        [
+          {
+            "node": "Execute Response Planning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for Analyst Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

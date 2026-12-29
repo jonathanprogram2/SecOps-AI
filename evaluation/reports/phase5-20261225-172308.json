@@ -1,0 +1,57 @@
+{
+  "total": 12,
+  "scenarios": [
+    {
+      "Scenario": "Missing audit credentials rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "All evidence integrity checks passed",
+      "Passed": true
+    },
+    {
+      "Scenario": "Audit remains read only",
+      "Passed": true
+    },
+    {
+      "Scenario": "Exactly one recorded simulation",
+      "Passed": true
+    },
+    {
+      "Scenario": "Unknown audit case rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Recovery request replay blocked",
+      "Passed": true
+    },
+    {
+      "Scenario": "Existing analysis prevents recovery",
+      "Passed": true
+    },
+    {
+      "Scenario": "Stale recovery revision rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Reconciliation replay does not authorize action",
+      "Passed": true
+    },
+    {
+      "Scenario": "Recovery audit record exists",
+      "Passed": true
+    },
+    {
+      "Scenario": "Operations summary remains read only",
+      "Passed": true
+    },
+    {
+      "Scenario": "No duplicate simulation after evaluation",
+      "Passed": true
+    }
+  ],
+  "timestamp": "2026-12-25T22:23:08.7785291Z",
+  "phase": "5",
+  "project": "SecOps AI",
+  "passed": 12
+}

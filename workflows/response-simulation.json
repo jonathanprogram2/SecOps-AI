@@ -1,0 +1,158 @@
+{
+  "id": "l84NthmUUEXdMrUL",
+  "name": "SecOps AI - Response Simulation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "case_id"
+            },
+            {
+              "name": "proposal_id"
+            },
+            {
+              "name": "case_revision",
+              "type": "number"
+            },
+            {
+              "name": "proposal_hash"
+            },
+            {
+              "name": "approval_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "50e63aad-5863-4640-b1dc-a68da270703b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/cases/' + $json.case_id + '/proposals/' + $json.proposal_id + '/execute' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  case_revision: $json.case_revision,\n  proposal_hash: $json.proposal_hash,\n  approval_id: $json.approval_id\n} }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "32a7f93a-f20e-4618-aafb-29445b463c1c",
+      "name": "Simulate Approved Response"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        192
+      ],
+      "id": "e2af01f1-8ca5-4ea1-a963-7514ec31b67c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7bc0020-79c5-4918-be33-5be47f626849",
+              "name": "case_id",
+              "value": "e2f50349-c463-4252-a437-f0ea9b3fee4c",
+              "type": "string"
+            },
+            {
+              "id": "49a4ca36-dde0-4bb6-9cff-6075aeb151cd",
+              "name": "proposal_id",
+              "value": "4a54063f-30e1-4b98-aadb-5debff4d3b6e",
+              "type": "string"
+            },
+            {
+              "id": "88d88d3a-2830-46a5-bff5-6e561f647971",
+              "name": "case_revision",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "90a02f33-8bd6-419c-9522-f72616e4acfe",
+              "name": "approval_id",
+              "value": "8700cc79-a212-495f-811c-6d7d035b29b8",
+              "type": "string"
+            },
+            {
+              "id": "9f2eef59-353c-4fd7-b1df-0e4dd3d1ed44",
+              "name": "proposal_hash",
+              "value": "e915882a1dc6ced285e3f96e0a7fbb566f33c94f1d2a6f9cb981bc79b8070ff3",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        192
+      ],
+      "id": "fb1c0e6f-c14f-47f4-956b-d7ab403dff96",
+      "name": "Approved Lab Request"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Simulate Approved Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Approved Lab Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Lab Request": {
+      "main": [
+        [
+          {
+            "node": "Simulate Approved Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

@@ -1,0 +1,96 @@
+# Optional queue-mode overlay. Keep the base Compose file unchanged.
+services:
+  redis:
+    image: redis:7.4-alpine
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+      - --requirepass
+      - ${N8N_REDIS_PASSWORD:?required}
+    environment:
+      REDISCLI_AUTH: ${N8N_REDIS_PASSWORD:?required}
+    volumes:
+      - redis_queue_data:/data
+    networks:
+      - queue-net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  n8n:
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      EXECUTIONS_MODE: queue
+      QUEUE_BULL_REDIS_HOST: redis
+      QUEUE_BULL_REDIS_PORT: "6379"
+      QUEUE_BULL_REDIS_PASSWORD: ${N8N_REDIS_PASSWORD:?required}
+      N8N_GRACEFUL_SHUTDOWN_TIMEOUT: "180"
+    stop_grace_period: 190s
+    networks:
+      - workflow-net
+      - queue-net
+
+  n8n-worker:
+    image: n8nio/n8n:3.7.5
+    command: ["worker", "--concurrency=5"]
+    depends_on:
+      n8n-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      n8n:
+        condition: service_started
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: n8n-db
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n_app
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?required}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?required}
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:5679
+      WEBHOOK_URL: http://localhost:5679/
+      EXECUTIONS_MODE: queue
+      QUEUE_BULL_REDIS_HOST: redis
+      QUEUE_BULL_REDIS_PORT: "6379"
+      QUEUE_BULL_REDIS_PASSWORD: ${N8N_REDIS_PASSWORD:?required}
+      QUEUE_HEALTH_CHECK_ACTIVE: "true"
+      N8N_GRACEFUL_SHUTDOWN_TIMEOUT: "180"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: America/New_York
+      TZ: America/New_York
+    volumes:
+      - n8n_worker_data:/home/node/.n8n
+    networks:
+      - workflow-net
+      - queue-net
+    stop_grace_period: 190s
+    healthcheck:
+      test:
+        ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  redis_queue_data:
+  n8n_worker_data:
+
+networks:
+  queue-net:
+    driver: bridge
+    internal: true

@@ -1,0 +1,44 @@
+services:
+  n8n:
+    environment:
+      N8N_METRICS: "true"
+      N8N_METRICS_INCLUDE_QUEUE_METRICS: "true"
+      N8N_METRICS_QUEUE_METRICS_INTERVAL: "15"
+
+  n8n-worker:
+    environment:
+      N8N_METRICS: "true"
+      QUEUE_HEALTH_CHECK_ACTIVE: "true"
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    networks:
+      - workflow-net
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ../observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - secops_prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    networks:
+      - workflow-net
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${SECOPS_GRAFANA_ADMIN_PASSWORD:?Grafana password required}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
+      - secops_grafana_data:/var/lib/grafana
+      - ../observability/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  secops_prometheus_data:
+  secops_grafana_data:

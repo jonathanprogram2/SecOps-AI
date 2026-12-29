@@ -1,0 +1,56 @@
+{
+  "policy_version": "1.0",
+  "assert_no_actions": true,
+  "scenarios": [
+    {
+      "step": 1,
+      "priority": "medium",
+      "outcome": "new_case",
+      "case_group": "A"
+    },
+    {
+      "step": 2,
+      "priority": "medium",
+      "outcome": "correlated",
+      "case_group": "A"
+    },
+    {
+      "step": 3,
+      "priority": "medium",
+      "outcome": "duplicate",
+      "case_group": "A"
+    },
+    { "step": 4, "priority": "low", "outcome": "new_case", "case_group": "B" },
+    {
+      "step": 5,
+      "priority": "critical",
+      "outcome": "new_case",
+      "case_group": "C"
+    },
+    {
+      "step": 6,
+      "priority": "medium",
+      "outcome": "new_case",
+      "case_group": "D"
+    },
+    {
+      "step": 7,
+      "priority": "critical",
+      "outcome": "new_case",
+      "case_group": "E"
+    },
+    { "step": 8, "priority": null, "outcome": "rejected", "case_group": null },
+    {
+      "step": 9,
+      "priority": "medium",
+      "outcome": "needs_evidence",
+      "case_group": "F"
+    },
+    {
+      "step": 10,
+      "priority": "medium",
+      "outcome": "new_case",
+      "case_group": "G"
+    }
+  ]
+}

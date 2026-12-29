@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Verified internal synthetic telemetry API endpoint"
+condition = "AND"
+regexTarget = "line"
+paths = ['''(^|[/\\])workflows[/\\]security-telemetry-enrichment\.json$''']
+regexes = ['''^\s*"url"\s*:\s*"http://api:8000/v1/telemetry/wazuh/ingest"\s*,?\s*$''']

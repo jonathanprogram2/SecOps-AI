@@ -1,0 +1,45 @@
+{
+  "catalog_version": "1.0",
+  "runbooks": [
+    {
+      "source_id": "RB-AUTH-001",
+      "version": "1.0",
+      "event_type": "auth_failure_burst",
+      "collect": "Review authentication records, asset context and available timestamps. Determine whether failures represent expected activity or a suspicious pattern.",
+      "review": "Document the supporting authentication evidence and submit suspected unauthorized activity for analyst review.",
+      "review_action": "mock_ticket"
+    },
+    {
+      "source_id": "RB-AUTH-002",
+      "version": "1.0",
+      "event_type": "auth_success",
+      "collect": "Verify the authentication context against expected synthetic user and asset activity.",
+      "review": "Document expected authentication activity. Escalate only if additional suspicious evidence is present.",
+      "review_action": null
+    },
+    {
+      "source_id": "RB-PHISH-001",
+      "version": "1.0",
+      "event_type": "phishing_report",
+      "collect": "Review the sanitized email report and available message metadata. Do not open suspicious attachments or links.",
+      "review": "Document the reported phishing indicators and submit the synthetic incident for analyst review.",
+      "review_action": "mock_ticket"
+    },
+    {
+      "source_id": "RB-ENDPOINT-001",
+      "version": "1.0",
+      "event_type": "endpoint_anomaly",
+      "collect": "Review authorized synthetic endpoint telemetry, asset criticality and relevant monitoring evidence.",
+      "review": "Document abnormal endpoint activity and recommend analyst assessment before any containment decision.",
+      "review_action": "mock_ticket"
+    },
+    {
+      "source_id": "RB-NETWORK-001",
+      "version": "1.0",
+      "event_type": "outbound_transfer_anomaly",
+      "collect": "Review sanitized network telemetry, expected transfer patterns and asset context.",
+      "review": "Document the unusual transfer indicators and request analyst assessment of potential data exposure.",
+      "review_action": "mock_ticket"
+    }
+  ]
+}

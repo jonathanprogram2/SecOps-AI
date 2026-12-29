@@ -1,0 +1,870 @@
+{
+  "id": "KZnKU1nt684ZDhuO",
+  "name": "SecOps AI - Control Center",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6c544df0-dd22-4536-bb93-8ca60e3af99f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6727051-0a5d-40ab-be2b-53e564ccf633",
+              "name": "action",
+              "value": "inspect_case",
+              "type": "string"
+            },
+            {
+              "id": "919b7a30-6b30-4a86-ab0d-27f0f43252fc",
+              "name": "case_id",
+              "value": "e2f50349-c463-4252-a437-f0ea9b3fee4c",
+              "type": "string"
+            },
+            {
+              "id": "72eba68e-c8f1-4286-b001-84dabbb39a85",
+              "name": "limit",
+              "value": 20,
+              "type": "number"
+            },
+            {
+              "id": "33f2257d-21f5-4cc3-a3ad-d511e6004317",
+              "name": "offset",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "6989096c-7032-4604-a5f2-2efe747a0107",
+              "name": "case_revision",
+              "value": "2",
+              "type": "number"
+            },
+            {
+              "id": "ac9f1cdf-d8c9-481f-a9d8-e2fbb205ca09",
+              "name": "request_id",
+              "value": "362a40fc-4081-4a9b-bf99-e8ca934dae54",
+              "type": "string"
+            },
+            {
+              "id": "8565cad9-1f6f-41c4-8435-7f7a54213ffa",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            },
+            {
+              "id": "5714a6ed-a077-4fb4-8666-23e04227bd74",
+              "name": "operation",
+              "value": "inspect_case",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c8e93b10-156b-4566-8afa-c04d95cacfa1",
+      "name": "Control Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "inspect_case",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2fc36a2f-715e-46b6-acc6-c1095eb8f463"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Inspect Case"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3ac775d6-e922-4262-a5f3-79ec211ed4a7",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list_cases",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "List Cases"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "5b18f2f3-ee41-46fc-9c1e-669080a477b4",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "operations_summary",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Summary"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7f8aa8c7-aa79-4ab9-90d4-3531e670cfa9",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "audit_case",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Evidence Audit"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4396201a-a531-4f07-be1e-44174af6be31",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "recover_investigation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recovery"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "15a31a5c-a16b-4f92-85ae-747764f448c7",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "ingest_fixture",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Alert Intake"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9b26e3de-1a3a-4963-8a20-9febe70dfdd8",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "simulate_approved_response",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Response Simulation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9ff69b35-372a-40b2-82a2-43e2f1e00585",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "agentic_preview",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Agentic Investigation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "3cba9bf1-2239-4590-812b-3814723e52ff",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "telemetry_lab_intake",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telemetry Intake"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "da08d4f8-3f1a-40eb-833a-853f3666dad1",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "inspect_mock_ticket",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Mock Ticket"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8a851d5b-b50b-48fa-96d6-55869dd12cef",
+      "name": "Route Control Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://api:8000/v1/ops/cases/' + $json.case_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        -80
+      ],
+      "id": "b315d858-8d37-4710-bc1c-f318735ba45d",
+      "name": "Inspect Incident"
+    },
+    {
+      "parameters": {
+        "url": "http://api:8000/v1/ops/cases",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "={{ $json.limit }}"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $json.offset }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        16
+      ],
+      "id": "c2c949f0-4939-43b1-b00b-4232005f7286",
+      "name": "List Recent Cases"
+    },
+    {
+      "parameters": {
+        "url": "http://api:8000/v1/ops/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        720,
+        80
+      ],
+      "id": "167f5759-1c2b-414f-97cb-127dee858c8e",
+      "name": "Operations Summary"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Unsupported SecOps control request."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        560,
+        480
+      ],
+      "id": "4de7fba7-496b-484e-8bf6-4a54c8b38ed3",
+      "name": "Unsupported Control Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "KHX3At6qFwzOdCgP",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/KHX3At6qFwzOdCgP",
+          "cachedResultName": "12 | SecOps AI - Operations Analytics & Evidence Audit"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}"
+          },
+          "matchingColumns": [
+            "case_id"
+          ],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        816,
+        272
+      ],
+      "id": "63ccd9d9-ed71-4b09-8080-03f0d13ca020",
+      "name": "Call '12 | SecOps AI - Operations Analytics & Evidence Audit'"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NlDHTx7VqK7iZ6ex",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NlDHTx7VqK7iZ6ex",
+          "cachedResultName": "11 | SecOps AI - Error Handling & Recovery"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}",
+            "case_revision": "={{ $json.case_revision }}",
+            "request_id": "={{ $json.request_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "request_id",
+              "displayName": "request_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1328,
+        112
+      ],
+      "id": "c0fd9b3a-79e9-4d87-9cbb-611c3b7f0d05",
+      "name": "Execute Recovery"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "11wU1As8R9dlMTy2",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/11wU1As8R9dlMTy2",
+          "cachedResultName": "01 | SecOps AI - Alert Intake"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        432
+      ],
+      "id": "e4791476-1483-4a4f-a377-d22e2f33703a",
+      "name": "Execute Alert Intake"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "l84NthmUUEXdMrUL",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/l84NthmUUEXdMrUL",
+          "cachedResultName": "10 | SecOps AI - Response Simulation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}",
+            "case_revision": "={{ $json.case_revision }}",
+            "proposal_id": "={{ $json.proposal_id }}",
+            "proposal_hash": "={{ $json.proposal_hash }}",
+            "approval_id": "={{ $json.approval_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "proposal_id",
+              "displayName": "proposal_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "proposal_hash",
+              "displayName": "proposal_hash",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "approval_id",
+              "displayName": "approval_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        496
+      ],
+      "id": "31ea2035-9197-44f2-b3b5-d9378efa62e4",
+      "name": "Execute Response Simulation"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "YsWFkb8nKiAHpblh",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/YsWFkb8nKiAHpblh",
+          "cachedResultName": "14 | SecOps AI - Agentic Investigation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}",
+            "case_revision": "={{ $json.case_revision }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        208
+      ],
+      "id": "62ca3fd3-72dc-4ba6-901e-9582806a8fa0",
+      "name": "Execute Agentic Investigation"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CioVycZjEC7CT9yi",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CioVycZjEC7CT9yi",
+          "cachedResultName": "15 | SecOps AI - Security Telemetry Enrichment"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1184,
+        -48
+      ],
+      "id": "1a421e0d-6021-41aa-9d8f-6c178abb1e69",
+      "name": "Execute Security Telemetry"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "thHGOW03312S1afd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/thHGOW03312S1afd",
+          "cachedResultName": "20 | SecOps AI - Jira Ticket Adapter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1360,
+        288
+      ],
+      "id": "6b620e0b-a4d3-4ecd-a339-177266e06dd9",
+      "name": "Execute Jira Ticket Adapter"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Control Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Control Request": {
+      "main": [
+        [
+          {
+            "node": "Route Control Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Control Request": {
+      "main": [
+        [
+          {
+            "node": "Inspect Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List Recent Cases",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Operations Summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call '12 | SecOps AI - Operations Analytics & Evidence Audit'",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Recovery",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Alert Intake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Response Simulation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Agentic Investigation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Security Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Jira Ticket Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Control Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect Incident": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

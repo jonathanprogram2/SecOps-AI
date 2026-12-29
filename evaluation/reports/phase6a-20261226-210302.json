@@ -1,0 +1,34 @@
+{
+  "phase": "6A",
+  "generated_at": "2026-12-26T21:03:02.9579102-05:00",
+  "reason": "insufficient_evidence",
+  "status": "manual_review",
+  "passed": 14,
+  "total": 14,
+  "checks": {
+    "Current graph version": true,
+    "MCP evidence retrieved": true,
+    "RAG context retrieved": true,
+    "Single retrieval attempt": true,
+    "Bounded knowledge passages": true,
+    "Knowledge snapshot hash present": true,
+    "RAG graph node executed": true,
+    "Structured analysis returned": true,
+    "Bounded reasoning calls": true,
+    "Read-only advisory": true,
+    "Human approval still required": true,
+    "Invalid credentials rejected": true,
+    "Stale revision rejected": true,
+    "Database record counts unchanged": true
+  },
+  "graph_version": "1.2",
+  "knowledge_status": "retrieved",
+  "model_calls": 1,
+  "trace": [
+    "prepare_evidence",
+    "retrieve_mcp_context",
+    "retrieve_rag_context",
+    "investigator_agent",
+    "finalize"
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "id": "NlDHTx7VqK7iZ6ex",
+  "name": "SecOps AI - Error Handling & Recovery",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bc3e9ee7-c89d-47d8-affe-c710edf2acbd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bb75531-8d7b-475b-9be0-c2a035e45a36",
+              "name": "case_id",
+              "value": "e2f50349-c463-4252-a437-f0ea9b3fee4c",
+              "type": "string"
+            },
+            {
+              "id": "82ab3104-b3ef-4d43-be59-1531afbe8ec0",
+              "name": "case_revision",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "3123d8ae-6795-4990-96c1-1e4cc305a957",
+              "name": "request_id",
+              "value": "323f8342-1d4a-47a6-a01d-e03891145d2e",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a15ecb0e-6961-4617-8d0a-12be2de294e4",
+      "name": "Recovery Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/recovery/cases/' + $json.case_id + '/requests' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n    case_revision: $json.case_revision,\n    request_id: $json.request_id\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "fecb5a32-c024-4970-add1-fe3cdd1d17b1",
+      "name": "Register Recovery"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bfc856e4-26e4-4dbd-882f-36a891fd8bf4",
+              "leftValue": "={{ $json.dispatch }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "fac018cd-be88-45f5-8b4d-3e41a9efe33c",
+      "name": "Recovery Allowed?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/cases/' + $json.case_id + '/investigate' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n    case_revision: $json.case_revision,\n    correlation_id: $json.request_id\n} }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "190b81bb-cc2a-4a2b-8bb9-751e3e9832a2",
+      "name": "Re-drive Investigation",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/recovery/cases/' + $('Register Recovery').first().json.case_id + '/requests/' + $('Register Recovery').first().json.request_id + '/finish' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"transport\": \"returned\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "cdb57930-3247-4866-bf3e-0ef47f32f21f",
+      "name": "Reconcile Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/recovery/cases/' + $('Register Recovery').first().json.case_id + '/requests/' + $('Register Recovery').first().json.request_id + '/finish' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"transport\": \"error\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "f8814ead-3219-41e7-8dfe-b6d596e962da",
+      "name": "Reconcile Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4948a9af-87c7-4f42-ae5a-9fee636df0af",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "4bdce00e-5e91-4b2f-b102-f03eb9c35cdb",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        176
+      ],
+      "id": "59c5ff27-2d8c-418d-aefd-697183a2c4c6",
+      "name": "Hold for Review"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "case_id"
+            },
+            {
+              "name": "case_revision",
+              "type": "number"
+            },
+            {
+              "name": "request_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        368
+      ],
+      "id": "789442e4-f626-4ef8-aa71-cb94ecada62e",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Recovery Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recovery Request": {
+      "main": [
+        [
+          {
+            "node": "Register Recovery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register Recovery": {
+      "main": [
+        [
+          {
+            "node": "Recovery Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recovery Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Re-drive Investigation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-drive Investigation": {
+      "main": [
+        [
+          {
+            "node": "Reconcile Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reconcile Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Register Recovery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "asset_id": "ASSET-001",
+    "hostname": "lab-workstation-01",
+    "type": "workstation",
+    "department": "Engineering",
+    "criticality": "standard"
+  },
+  {
+    "asset_id": "ASSET-002",
+    "hostname": "lab-server-01",
+    "type": "server",
+    "department": "Infrastructure",
+    "criticality": "critical"
+  },
+  {
+    "asset_id": "ASSET-003",
+    "hostname": "lab-workstation-02",
+    "type": "workstation",
+    "department": "Finance",
+    "criticality": "standard"
+  }
+]

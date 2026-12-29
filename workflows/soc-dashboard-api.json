@@ -1,0 +1,483 @@
+{
+  "id": "grEPjkfzoZo6sl6c",
+  "name": "SecOps AI - SOC Dashboard API",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "secops-dashboard",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "10f22a88-c365-41e0-9c3f-9f8e1cfc5b94",
+      "name": "Dashboard Webhook",
+      "webhookId": "3091ad1c-81d9-475c-aea4-7e1a96ce565d"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a3efc592-1499-459d-8fcf-db3fcf8bfa8d",
+              "leftValue": "={{   (() => {     const q = $json.query ?? {};     const op = q.operation;     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;      if (op === 'overview') {       return Object.keys(q).every(k => k === 'operation');     }      if (op === 'cases') {       return Object.keys(q).every(         k => ['operation', 'offset'].includes(k)       ) && (         q.offset === undefined ||         (typeof q.offset === 'string' &&           /^(0|[1-9]\\d{0,5})$/.test(q.offset))       );     }      if (['inspect', 'mock_ticket'].includes(op)) {       return Object.keys(q).every(         k => ['operation', 'case_id'].includes(k)       ) && typeof q.case_id === 'string' &&         uuid.test(q.case_id);     }      return false;   })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "37d4f07a-4897-477d-9717-48f056e6253a",
+      "name": "Validate Dashboard Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4091c0b-5b24-4b1f-8860-a80eac01003c",
+              "name": "operation",
+              "value": "={{ $json.query.operation }}",
+              "type": "string"
+            },
+            {
+              "id": "ce0b66e3-eaac-4e42-b585-7cdd76cea7ad",
+              "name": "case_id",
+              "value": "={{ $json.query.case_id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ee006e72-78d5-4bfa-b000-dad0e5b3a518",
+              "name": "offset",
+              "value": "={{ Number($json.query.offset ?? 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "d4669308-58a5-4f09-b67b-a2ad3642707f",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "29659648-8c6f-412a-a43d-0a1f593713b6",
+      "name": "Prepare Dashboard Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "overview",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "33c5b251-9f7f-4faf-944c-b406668c6168"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Overview"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "327948f8-f9a3-4221-ae9d-e91a03e76981",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "cases",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Case List"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ea5a78e7-dfd9-42a7-b497-4798596fb8da",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "inspect",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Inspect Incident"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8bb496a7-814d-4452-9945-d9a3dcb58d24",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "mock_ticket",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Mock Ticket"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "60fcbd3f-f500-4a67-acee-578ac7872cb9",
+      "name": "Route Dashboard Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "3hxrROvkFL6qXCTE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/3hxrROvkFL6qXCTE",
+          "cachedResultName": "21 | SecOps AI - Operational Monitoring"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        -432
+      ],
+      "id": "60c6ff87-9ce7-47be-bb86-cd5e13798d28",
+      "name": "Execute Operational Monitoring"
+    },
+    {
+      "parameters": {
+        "url": "http://api:8000/v1/ops/cases",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "25"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $json.offset }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        -240
+      ],
+      "id": "9da17bf0-73e1-40e4-9f9a-14d4f0653b96",
+      "name": "List Dashboard Cases"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://api:8000/v1/ops/cases/' + $json.case_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        944,
+        -48
+      ],
+      "id": "69a826c6-7be6-4552-9cf6-3563a4c6f769",
+      "name": "Inspect Dashboard Incident"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "thHGOW03312S1afd",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/thHGOW03312S1afd",
+          "cachedResultName": "20 | SecOps AI - Jira Ticket Adapter"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        944,
+        144
+      ],
+      "id": "63fb0937-2035-41dc-b3fe-37e2aac9956d",
+      "name": "Execute Jira Ticket Adapter"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1392,
+        -48
+      ],
+      "id": "22a249bc-ea2c-4deb-914c-17b0a9baec10",
+      "name": "Return Dashboard Data"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"error\": \"unsupported_dashboard_request\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        704,
+        304
+      ],
+      "id": "41ace320-845f-4406-9359-0f2055fcc0ee",
+      "name": "Reject Dashboard Request"
+    }
+  ],
+  "connections": {
+    "Dashboard Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Route Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Execute Operational Monitoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List Dashboard Cases",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inspect Dashboard Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Execute Jira Ticket Adapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Jira Ticket Adapter": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Operational Monitoring": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Dashboard Cases": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect Dashboard Incident": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

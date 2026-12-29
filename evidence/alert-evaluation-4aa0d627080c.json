@@ -1,0 +1,108 @@
+{
+  "results": [
+    {
+      "Step": 1,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "medium",
+      "CaseGroup": "A",
+      "CaseId": "a179a7ac-e15f-40f4-a296-23ba56edf920",
+      "Passed": true
+    },
+    {
+      "Step": 2,
+      "HTTP": 200,
+      "Expected": "correlated",
+      "Actual": "correlated",
+      "Priority": "medium",
+      "CaseGroup": "A",
+      "CaseId": "a179a7ac-e15f-40f4-a296-23ba56edf920",
+      "Passed": true
+    },
+    {
+      "Step": 3,
+      "HTTP": 200,
+      "Expected": "duplicate",
+      "Actual": "duplicate",
+      "Priority": "medium",
+      "CaseGroup": "A",
+      "CaseId": "a179a7ac-e15f-40f4-a296-23ba56edf920",
+      "Passed": true
+    },
+    {
+      "Step": 4,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "low",
+      "CaseGroup": "B",
+      "CaseId": "06f3e489-fbb5-43bf-8f3b-8429d7b7e688",
+      "Passed": true
+    },
+    {
+      "Step": 5,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "critical",
+      "CaseGroup": "C",
+      "CaseId": "4020ebd6-c102-4cf2-8a8c-1632a63f0e1f",
+      "Passed": true
+    },
+    {
+      "Step": 6,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "medium",
+      "CaseGroup": "D",
+      "CaseId": "0c010960-ab62-4589-a514-d195d01b9291",
+      "Passed": true
+    },
+    {
+      "Step": 7,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "critical",
+      "CaseGroup": "E",
+      "CaseId": "a03af565-c2cd-4872-82dd-48e6378f88f1",
+      "Passed": true
+    },
+    {
+      "Step": 8,
+      "HTTP": 422,
+      "Expected": "rejected",
+      "Actual": "rejected",
+      "Priority": null,
+      "CaseGroup": null,
+      "CaseId": null,
+      "Passed": true
+    },
+    {
+      "Step": 9,
+      "HTTP": 200,
+      "Expected": "needs_evidence",
+      "Actual": "needs_evidence",
+      "Priority": "medium",
+      "CaseGroup": "F",
+      "CaseId": "0e3a0893-d1e8-4652-b833-c6765b47ab96",
+      "Passed": true
+    },
+    {
+      "Step": 10,
+      "HTTP": 200,
+      "Expected": "new_case",
+      "Actual": "new_case",
+      "Priority": "medium",
+      "CaseGroup": "G",
+      "CaseId": "b2f740ff-93af-4789-81d3-8a027e4d65bf",
+      "Passed": true
+    }
+  ],
+  "run_id": "4aa0d627080c",
+  "passed": 10,
+  "total": 10,
+  "anchor": "2026-12-22T09:00:00.0000000+00:00"
+}

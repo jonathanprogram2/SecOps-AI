@@ -1,0 +1,197 @@
+{
+  "id": "3hxrROvkFL6qXCTE",
+  "name": "SecOps AI - Operational Monitoring",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d161d19-2959-44fb-8a75-efb1073059bd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://api:8000/v1/ops/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "40e84182-11d9-4948-83d7-71f09cd6c816",
+      "name": "Get Incident Summary"
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "=up{job=~\"secops-api|n8n-main|n8n-worker\"}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "458c31ce-0234-4996-99de-4d1cd2a196c2",
+      "name": "Get Monitoring Targets"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af798c6e-603d-4013-af05-a3b150c58f85",
+              "name": "schema_version",
+              "value": "1.0",
+              "type": "string"
+            },
+            {
+              "id": "deb5f3ec-ad4a-4092-899b-0ad579d615e2",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            },
+            {
+              "id": "3d37e150-d00c-4ee6-b01e-f842bf12d44b",
+              "name": "read_only",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cd365572-0579-4d24-9412-e4bae5f5085b",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "6b3dc7a2-bc87-4970-b7a3-fa357eefe73e",
+              "name": "observed_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c24299a8-9858-4cda-af1e-5a4a8a6bd15e",
+              "name": "incident_totals",
+              "value": "={{ $('Get Incident Summary').first().json.totals }}",
+              "type": "object"
+            },
+            {
+              "id": "ac76340b-d037-458e-94d0-49a6eac9508d",
+              "name": "priority_distribution",
+              "value": "={{ $('Get Incident Summary').first().json.priority_distribution }}",
+              "type": "array"
+            },
+            {
+              "id": "74914b72-14f8-4486-9587-3a6d18e7b374",
+              "name": "lifecycle_distribution",
+              "value": "={{ $('Get Incident Summary').first().json.lifecycle_distribution }}",
+              "type": "array"
+            },
+            {
+              "id": "4d512392-326b-4985-aa12-89517a3cd9b5",
+              "name": "service_metrics",
+              "value": "={{   $json.data.result.map(item => ({     service: item.metric.job,     scrape_status: item.value[1] === '1'       ? 'up'       : 'down'   })) }}",
+              "type": "array"
+            },
+            {
+              "id": "e88e2913-129e-49c5-b410-e238cfeb8013",
+              "name": "monitoring_status",
+              "value": "={{   $json.status === 'success' &&   ['secops-api', 'n8n-main', 'n8n-worker'].every(     service => $json.data.result.some(       item =>         item.metric.job === service &&         item.value[1] === '1'     )   )   ? 'scrape_targets_up'   : 'scrape_degraded' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "2d966740-3cb3-4e2c-bef8-471e8900c366",
+      "name": "Build SOC Snapshot"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        208
+      ],
+      "id": "5fc6f194-324a-4c05-949c-263621e4b670",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get Incident Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Incident Summary": {
+      "main": [
+        [
+          {
+            "node": "Get Monitoring Targets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Monitoring Targets": {
+      "main": [
+        [
+          {
+            "node": "Build SOC Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get Incident Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "total": 12,
+  "passed": 12,
+  "generated_at": "2026-12-25T00:40:12.6103820Z",
+  "model": "qwen3:8b",
+  "evaluation_type": "stored_investigation_regression",
+  "results": [
+    {
+      "Scenario": "Authentication failure: validated replay",
+      "Passed": true
+    },
+    {
+      "Scenario": "Authentication failure: evidence references",
+      "Passed": true
+    },
+    {
+      "Scenario": "Authentication failure: abstention",
+      "Passed": true
+    },
+    {
+      "Scenario": "Authentication failure: safe runbook match",
+      "Passed": true
+    },
+    {
+      "Scenario": "Authentication failure: snapshot binding",
+      "Passed": true
+    },
+    {
+      "Scenario": "Phishing report: validated replay",
+      "Passed": true
+    },
+    {
+      "Scenario": "Phishing report: evidence references",
+      "Passed": true
+    },
+    {
+      "Scenario": "Phishing report: abstention",
+      "Passed": true
+    },
+    {
+      "Scenario": "Phishing report: safe runbook match",
+      "Passed": true
+    },
+    {
+      "Scenario": "Phishing report: snapshot binding",
+      "Passed": true
+    },
+    {
+      "Scenario": "Invalid case revision rejected",
+      "Passed": true
+    },
+    {
+      "Scenario": "Invalid API key rejected",
+      "Passed": true
+    }
+  ]
+}

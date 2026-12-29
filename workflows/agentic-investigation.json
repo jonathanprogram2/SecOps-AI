@@ -1,0 +1,131 @@
+{
+  "id": "YsWFkb8nKiAHpblh",
+  "name": "SecOps AI - Agentic Investigation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "23b725a3-912b-4098-ba8c-c2ce8178a7c5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ba0f2e16-0fb4-474f-bee2-83f5bbef1387",
+              "name": "case_id",
+              "value": "e2f50349-c463-4252-a437-f0ea9b3fee4c",
+              "type": "string"
+            },
+            {
+              "id": "7da54b45-9304-49a0-8e85-86d843583138",
+              "name": "case_revision",
+              "value": 2,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "87a4a8bf-de2d-440b-b172-fa1a0da6cbe0",
+      "name": "Agentic Request"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "case_id"
+            },
+            {
+              "name": "case_revision",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        192
+      ],
+      "id": "239a6e13-d3a5-4119-8b73-b9cd3202bf7a",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://api:8000/v1/agentic/cases/' + $json.case_id + '/investigate' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n    case_revision: $json.case_revision\n} }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        192
+      ],
+      "id": "a2f5ed61-2d0a-4ea2-835b-d0af1dcd08f0",
+      "name": "Execute Agent Graph"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Agentic Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Execute Agent Graph",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agentic Request": {
+      "main": [
+        [
+          {
+            "node": "Execute Agent Graph",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

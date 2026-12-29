@@ -1,0 +1,81 @@
+{
+  "id": "ykOJJNcnT5yMuT1B",
+  "name": "SecOps AI - Queue Worker Verification",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "secops-queue-health",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        0
+      ],
+      "id": "43538b8c-6ca5-4bcd-9a7e-22fe00a6868e",
+      "name": "Webhook",
+      "webhookId": "0fe5658c-8f9b-44dc-a16a-4f36d34adf7a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d317e9ef-2d7b-4b09-9074-fcd482234eff",
+              "name": "queue_check",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "a12b6104-dece-478e-94f6-d82d5d8e9b1d",
+              "name": "execution_id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "e9485490-c62e-47f1-9ded-d83e2419db0a",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            },
+            {
+              "id": "74c83690-d9a1-438c-a0dd-24f364d8ce98",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        288,
+        0
+      ],
+      "id": "918e62b8-4b58-4529-94fa-ec52e251b62a",
+      "name": "Worker Verification Result"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Worker Verification Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

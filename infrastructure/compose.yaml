@@ -1,0 +1,166 @@
+name: secops-ai
+
+services:
+  n8n-db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${N8N_DB_ADMIN_PASSWORD:?required}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?required}
+    volumes:
+      - n8n_db_data:/var/lib/postgresql/data
+      - ./init/n8n-role.sql:/docker-entrypoint-initdb.d/001_role.sql:ro
+    networks:
+      - workflow-net
+    healthcheck:
+      test:
+        ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "n8n"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app-db:
+    image: pgvector/pgvector:pg16-bookworm
+    environment:
+      POSTGRES_DB: secops
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${SECOPS_DB_ADMIN_PASSWORD:?required}
+      SECOPS_DB_PASSWORD: ${SECOPS_DB_PASSWORD:?required}
+      TZ: UTC
+    volumes:
+      - app_db_data:/var/lib/postgresql/data
+      - ../database/migrations/001_core.sql:/docker-entrypoint-initdb.d/001_core.sql:ro
+      - ./init/secops-role.sql:/docker-entrypoint-initdb.d/002_role.sql:ro
+    networks:
+      - data-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "postgres",
+          "-d",
+          "secops",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  n8n:
+    image: n8nio/n8n:3.7.5
+    depends_on:
+      n8n-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5679:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: n8n-db
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n_app
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?required}
+
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?required}
+      N8N_HOST: localhost
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      N8N_EDITOR_BASE_URL: http://localhost:5679
+      WEBHOOK_URL: http://localhost:5679/
+
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+
+      GENERIC_TIMEZONE: America/New_York
+      TZ: America/New_York
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - workflow-net
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:5678/healthz/readiness').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  api:
+    build:
+      context: ../services/api
+    depends_on:
+      app-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      DB_HOST: app-db
+      DB_PORT: "5432"
+      DB_NAME: secops
+      DB_USER: secops_app
+      DB_PASSWORD: ${SECOPS_DB_PASSWORD:?required}
+      SECOPS_INGEST_API_KEY: ${SECOPS_INGEST_API_KEY:?required}
+      SECOPS_FINGERPRINT_KEY: ${SECOPS_FINGERPRINT_KEY:?required}
+      SECOPS_INVESTIGATION_API_KEY: ${SECOPS_INVESTIGATION_API_KEY:?required}
+      SECOPS_PROPOSAL_API_KEY: ${SECOPS_PROPOSAL_API_KEY:?required}
+      SECOPS_REVIEWER_API_KEY: ${SECOPS_REVIEWER_API_KEY:?required}
+      SECOPS_REVIEWER_ID: ${SECOPS_REVIEWER_ID:?required}
+      SECOPS_EXECUTION_API_KEY: ${SECOPS_EXECUTION_API_KEY:?required}
+      SECOPS_READ_API_KEY: ${SECOPS_READ_API_KEY:?required}
+      SECOPS_RECOVERY_API_KEY: ${SECOPS_RECOVERY_API_KEY:?required}
+    volumes:
+      - ../fixtures/assets.json:/app/fixtures/assets.json:ro
+      - ../runbooks:/app/runbooks:ro
+    networks:
+      - workflow-net
+      - data-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=7).close()",
+        ]
+      interval: 10s
+      timeout: 8s
+      retries: 10
+      start_period: 10s
+
+  api-tests:
+    profiles: ["test"]
+    build:
+      context: ../services/api
+      target: test
+    network_mode: none
+    volumes:
+      - ../tests:/app/tests:ro
+      - ../fixtures:/app/fixtures:ro
+      - ../runbooks:/app/runbooks:ro
+
+volumes:
+  n8n_data:
+  n8n_db_data:
+  app_db_data:
+
+networks:
+  workflow-net:
+    driver: bridge
+  data-net:
+    driver: bridge
+    internal: true

@@ -1,0 +1,361 @@
+{
+  "id": "thHGOW03312S1afd",
+  "name": "SecOps AI - Jira Ticket Adapter",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "75eea239-be23-4c6f-8fdb-006911744e9d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97a74ec5-de4c-44b7-89c9-e78e7604cc5a",
+              "name": "case_id",
+              "value": "e2f50349-c463-4252-a437-f0ea9b3fee4c",
+              "type": "string"
+            },
+            {
+              "id": "74411350-58fc-4d72-87ae-a77f84a10b68",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "92f79f5d-ba19-44e3-81ba-ebda74ff596f",
+      "name": "Lab Ticket Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "940c527f-1fd7-4553-97f3-ac9e84a29ed2",
+              "leftValue": "={{ typeof $json.case_id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test($json.case_id) && $json.scope === 'synthetic_lab' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1bca5ba6-fe9e-4b76-918b-85437154cb97",
+      "name": "Validate Ticket Lookup"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Invalid or unsupported SecOps ticket lookup request."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        672,
+        96
+      ],
+      "id": "ff3a2ac1-25c9-4c73-a61f-4ba6fa214f9d",
+      "name": "Reject Ticket Request"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://api:8000/v1/ops/cases/' + $json.case_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "b1d8cd1b-a3e3-484e-92d5-895f092e6412",
+      "name": "Retrieve Stored Incident"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "fd59fd45-b7de-4c60-a5cf-4e28cd51d2a9",
+              "leftValue": "={{   $json.case?.lifecycle_state === 'SIMULATED' &&   $json.case?.review_decision === 'approve' &&   !!$json.case?.approval_id &&   !!$json.case?.action_id &&   !!$json.case?.proposal_id &&   $json.case?.result_reference ===     ('MOCK-TICKET-' + $json.case?.proposal_id) &&   Array.isArray($json.timeline) &&   $json.timeline.some(     event =>       event.stage === 'SIMULATION_RECORDED' &&       event.record_id === $json.case?.action_id   ) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "96598a85-2e7c-41a1-a4ef-496ebb596f1e",
+      "name": "Check Approved Mock Ticket"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f80b26d-c6df-45e2-b82b-6e1ba344c7c1",
+              "name": "case_id",
+              "value": "={{ $json.case.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b1586374-1486-4f01-84b4-5e090c198d95",
+              "name": "action_id",
+              "value": "={{ $json.case.action_id }}",
+              "type": "string"
+            },
+            {
+              "id": "3c831ad4-d09b-4493-b930-087975950f92",
+              "name": "ticket_reference",
+              "value": "={{ $json.case.result_reference }}",
+              "type": "string"
+            },
+            {
+              "id": "8616f450-3b5d-4487-98a7-18d453211056",
+              "name": "scope",
+              "value": "synthetic_lab",
+              "type": "string"
+            },
+            {
+              "id": "8e68df88-eeff-425c-bb30-56f04f6cfe87",
+              "name": "integration_mode",
+              "value": "mock",
+              "type": "string"
+            },
+            {
+              "id": "b1bafc63-6be3-4000-abf3-5ffe4904730e",
+              "name": "routing_status",
+              "value": "mock_ticket_available",
+              "type": "string"
+            },
+            {
+              "id": "96fb95e0-2c45-46c0-b633-bd88ae625a4d",
+              "name": "external_delivery",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "5e07693d-ff26-4fd8-9efe-c3f2613422ca",
+              "name": "jira_issue_created",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "8cac1b5f-b054-4d2f-ac32-d137872efd51",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "33884fe8-631f-41cb-a339-513f13c324c5",
+              "name": "jira_payload",
+              "value": "={{   {     fields: {       project: {         key: \"SECOPS\"       },       issuetype: {         name: \"Task\"       },       summary: \"[LAB] Security incident \" + $json.case.case_id,       description: {         type: \"doc\",         version: 1,         content: [           {             type: \"paragraph\",             content: [               {                 type: \"text\",                 text: \"Synthetic SecOps AI incident ticket.\"               }             ]           },           {             type: \"paragraph\",             content: [               {                 type: \"text\",                 text: \"Case ID: \" + $json.case.case_id               }             ]           },           {             type: \"paragraph\",             content: [               {                 type: \"text\",                 text: \"Mock reference: \" + $json.case.result_reference               }             ]           }         ]       },       labels: [         \"secops-ai\",         \"synthetic-lab\"       ]     }   } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1200,
+        -192
+      ],
+      "id": "66484a76-9676-4bfc-a10f-990b087c0a8a",
+      "name": "Build Jira Mock Ticket"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f3329744-a72c-46da-810a-219d890f96f7",
+              "name": "routing_status",
+              "value": "no_approved_mock_ticket",
+              "type": "string"
+            },
+            {
+              "id": "1e3db51c-a113-441b-87cc-4914ec7d2e88",
+              "name": "requires_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "af171dd2-ed0e-4660-960d-a19229240f20",
+              "name": "external_delivery",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "9a35e02c-beaa-466c-8dc2-2837bb3b9858",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "14651814-580e-4d80-8b0e-08738e27e97c",
+      "name": "No Approved Ticket Available"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        240
+      ],
+      "id": "ede0a06f-82bf-4ab0-b7d1-a713528a6c5d",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Lab Ticket Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lab Ticket Request": {
+      "main": [
+        [
+          {
+            "node": "Validate Ticket Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Ticket Lookup": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Stored Incident",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Ticket Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Stored Incident": {
+      "main": [
+        [
+          {
+            "node": "Check Approved Mock Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Approved Mock Ticket": {
+      "main": [
+        [
+          {
+            "node": "Build Jira Mock Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Approved Ticket Available",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Validate Ticket Lookup",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

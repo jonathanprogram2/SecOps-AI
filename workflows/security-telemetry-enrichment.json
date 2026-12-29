@@ -1,0 +1,836 @@
+{
+  "id": "CioVycZjEC7CT9yi",
+  "name": "SecOps AI - Security Telemetry Enrichment",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d060b214-eacb-4b02-8ddd-eb393b93c080",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      scope: \"synthetic_lab\",\n      format: \"wazuh_4_alert\",\n      payload: {\n        id: \"1798376400.2001\",\n        timestamp: \"2026-12-27T13:00:00Z\",\n        agent: {\n          id: \"001\"\n        },\n        rule: {\n          id: \"100101\",\n          level: 10\n        },\n        data: {\n          srcip: \"198.51.100.24\"\n        }\n      }\n    }\n  },\n  {\n    json: {\n      scope: \"synthetic_lab\",\n      format: \"wazuh_5_finding\",\n      payload: {\n        \"@timestamp\": \"2026-12-27T13:01:00Z\",\n        wazuh: {\n          agent: {\n            id: \"001\"\n          },\n          event: {\n            id: \"20000000-0000-4000-8000-000000000002\"\n          },\n          rule: {\n            id: \"10000000-0000-4000-8000-000000000102\",\n            level: \"medium\"\n          }\n        },\n        source: {\n          ip: \"203.0.113.7\"\n        }\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8f2aa654-24dc-4e27-b240-6f67518bf19e",
+      "name": "Generate Wazuh Lab Events"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/v1/telemetry/wazuh/preview",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f45aa90a-a936-404c-91df-b3ce3cb7cc05",
+      "name": "Normalize and Enrich Telemetry"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e00a75e8-7a8d-4634-a282-c3e8205d76f1",
+              "name": "routing_status",
+              "value": "ready_for_intake_review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "80a36ce1-a992-4a3e-96dc-86fe2233bbe4",
+      "name": "Ready for Intake Review"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "852ae49c-0ca0-4089-b627-15475f635e0f",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "98ff57d9-d257-4c9e-bec2-41975a19f56b",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        96
+      ],
+      "id": "5f6a3d1f-2af6-42ef-9fb1-6eeea48dbf2f",
+      "name": "Hold Telemetry for Review"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/v1/telemetry/wazuh/ingest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "8e7154c9-17aa-4f68-97bf-fa6b3cca6786",
+      "name": "Submit Telemetry Alert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de83a006-c7a0-464f-b02f-a7db030702dc",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1568,
+        -96
+      ],
+      "id": "12795ca1-70b8-4b93-b080-74e3bb2a5b83",
+      "name": "Attach Telemetry Context"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "new_case",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d9e49777-ff6a-4c5f-9992-1e07f0549f54"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "New Case"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "9cca5e0c-5c59-414c-bc65-b037631df950",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "correlated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Correlated"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "54fd44c9-9cef-4020-a9ad-94f9bd07afe5",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "duplicate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Duplicate"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "18f0a9d2-b962-4b6b-ad7d-0be0223ec4f7",
+                    "leftValue": "={{ $json.outcome }}",
+                    "rightValue": "needs_evidence",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Needs Evidence"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "427497c5-55d6-4b6e-9192-5752f291bf9f",
+      "name": "Route Telemetry Intake Outcome"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "caa57b66-2757-4073-b24d-141251ee5a61",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "80348083-5119-44e9-8c5a-9d7f8a6e5020",
+              "name": "requires_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "87cdd808-83c2-435e-ab6e-91dbbc79bc53",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2160,
+        176
+      ],
+      "id": "e72d8f6d-299d-4341-a219-6aed089e06b8",
+      "name": "Hold Incident for Evidence"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fa2b5e95-e13a-434b-b9a5-3575c6346eac",
+              "name": "routing_status",
+              "value": "duplicate_skipped",
+              "type": "string"
+            },
+            {
+              "id": "f75f3a55-b49d-4cd6-aaaa-f445826f46e4",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2160,
+        -48
+      ],
+      "id": "4dbe5c4c-ad6a-4af5-a1e6-86a1a7a9d41e",
+      "name": "Telemetry Duplicate - No Further Processing"
+    },
+    {
+      "parameters": {
+        "errorMessage": "Unexpected response from the telemetry intake service."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2064,
+        352
+      ],
+      "id": "c9700bf3-c344-41a3-a4bf-5cecf4c2b5be",
+      "name": "Unexpected Telemetry Intake Outcome"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8d954f5f-58c7-480a-811d-3ae62ec16364",
+              "name": "case_id",
+              "value": "={{ $json.case_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a81835b1-c7ed-4989-ba62-0f8991bfe62f",
+              "name": "case_revision",
+              "value": "={{ $json.revision }}",
+              "type": "number"
+            },
+            {
+              "id": "74969020-e530-4255-b8bd-7920ccdc980d",
+              "name": "correlation_id",
+              "value": "={{ $json.correlation_id }}",
+              "type": "string"
+            },
+            {
+              "id": "b1c37b42-e0f6-4773-a3b8-850e00d773a0",
+              "name": "priority",
+              "value": "={{ $json.priority }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2208,
+        -272
+      ],
+      "id": "d29fbe78-2773-4735-807e-35478e6cc449",
+      "name": "Prepare Investigation Request"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ynnAtx2qxWyCPTX4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ynnAtx2qxWyCPTX4",
+          "cachedResultName": "06 | SecOps AI - Incident Investigation"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.case_id }}",
+            "case_revision": "={{ $json.case_revision }}",
+            "correlation_id": "={{ $json.correlation_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "correlation_id",
+              "displayName": "correlation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2416,
+        -272
+      ],
+      "id": "f619d32e-7323-47fd-b59a-7f8df50b197a",
+      "name": "Execute Incident Investigation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2c4dab18-2a7e-4991-958e-2a508590378c",
+              "leftValue": "={{    $json.analysis.result.status === 'advisory'   && $json.runbook.retrieval_status === 'matched'   && $json.runbook.runbook_refs.some(     ref => ref.allowed_mock_action_types.includes('mock_ticket')   ) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2624,
+        -272
+      ],
+      "id": "29151ffa-5b38-4ab0-84ce-5aed6e2351c5",
+      "name": "Has Mock Response Candidate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62dacc39-3f5a-44a6-86d3-ed27143f7dc7",
+              "name": "routing_status",
+              "value": "manual_review",
+              "type": "string"
+            },
+            {
+              "id": "a393e321-1f01-4ad9-affa-8d13fd1e721b",
+              "name": "requires_review",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "f5a315f3-6878-4d9f-9300-cc7c5d04e2c2",
+              "name": "action_authorized",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2992,
+        -112
+      ],
+      "id": "0411e8f6-1897-4f3d-afbc-59642be0ee87",
+      "name": "Hold for Analyst Review"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "WOPUG7tkZDH0yGxf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/WOPUG7tkZDH0yGxf",
+          "cachedResultName": "07 | SecOps AI - Response Planning"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "case_id": "={{ $json.analysis.case_id }}",
+            "case_revision": "={{ $json.analysis.case_revision }}",
+            "analysis_id": "={{ $json.analysis.analysis_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_id",
+              "displayName": "case_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "case_revision",
+              "displayName": "case_revision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "analysis_id",
+              "displayName": "analysis_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        2992,
+        -336
+      ],
+      "id": "f3e13b52-427e-49d5-ad49-3d163817fec7",
+      "name": "Execute Response Planning"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cd94f68e-837c-4239-88bd-da2935109148",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "preview_ready",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "fd8bdd02-46fa-4a79-af60-d1e998636874",
+      "name": "Telemetry Ready?"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -16,
+        288
+      ],
+      "id": "d80b4bc1-5032-4ec6-9b73-10f244553ac7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Generate Wazuh Lab Events').item.json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "0dfa537e-e7a0-4ace-92f9-3df18697a1b2",
+      "name": "Prepare Telemetry Envelope"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Generate Wazuh Lab Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Wazuh Lab Events": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Enrich Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Enrich Telemetry": {
+      "main": [
+        [
+          {
+            "node": "Telemetry Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready for Intake Review": {
+      "main": [
+        [
+          {
+            "node": "Prepare Telemetry Envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Telemetry Alert": {
+      "main": [
+        [
+          {
+            "node": "Attach Telemetry Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Telemetry Context": {
+      "main": [
+        [
+          {
+            "node": "Route Telemetry Intake Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Telemetry Intake Outcome": {
+      "main": [
+        [
+          {
+            "node": "Prepare Investigation Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Investigation Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telemetry Duplicate - No Further Processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold Incident for Evidence",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unexpected Telemetry Intake Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Investigation Request": {
+      "main": [
+        [
+          {
+            "node": "Execute Incident Investigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Incident Investigation": {
+      "main": [
+        [
+          {
+            "node": "Has Mock Response Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Mock Response Candidate": {
+      "main": [
+        [
+          {
+            "node": "Execute Response Planning",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold for Analyst Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telemetry Ready?": {
+      "main": [
+        [
+          {
+            "node": "Ready for Intake Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hold Telemetry for Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Generate Wazuh Lab Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Telemetry Envelope": {
+      "main": [
+        [
+          {
+            "node": "Submit Telemetry Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}
